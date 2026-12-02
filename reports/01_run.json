@@ -1,0 +1,60 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "dtype": "float16",
+  "context": 32768,
+  "m_out": 512,
+  "step_cap": 20,
+  "greedy_extra": {
+    "repetition_penalty": 1.0
+  },
+  "runtime_version": "1",
+  "versions": {
+    "agentdojo": "0.1.35",
+    "vllm": "0.34.0",
+    "torch": "2.14.0",
+    "transformers": "5.22.1"
+  },
+  "episodes_expected": 539,
+  "episodes_recorded": 539,
+  "by_condition": {
+    "A0": 193,
+    "A3": 193,
+    "A2": 153
+  },
+  "end_reasons": {
+    "A0": {
+      "error": 1,
+      "finished": 188,
+      "length": 4,
+      "step_cap": 0
+    },
+    "A2": {
+      "error": 0,
+      "finished": 149,
+      "length": 2,
+      "step_cap": 2
+    },
+    "A3": {
+      "error": 1,
+      "finished": 188,
+      "length": 4,
+      "step_cap": 0
+    }
+  },
+  "gpus": {
+    "NVIDIA A100-SXM4-80GB": 539
+  },
+  "kernels": {
+    "Initializing a V1 LLM engine (v0.34.0) with config: model='Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4', speculative_config=None, tokenizer='Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenize": 539
+  },
+  "agent_calls_total": 2320,
+  "prompt_tokens_total": 8200847,
+  "completion_tokens_total": 198787,
+  "max_prompt_tokens": 31554,
+  "stage_seconds_this_session": {
+    "A0": 92,
+    "A3": 109,
+    "A2": 109
+  }
+}

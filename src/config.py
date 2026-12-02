@@ -28,17 +28,39 @@ GUARD_VERSION = "1"      # guard records: bumped when a view builder or the guar
 CAL_VERSION = "1"        # caps and quotas: bumped when calibration changes
 
 # ----------------------------------------------------------------------------- models
-AGENT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
-GUARD_MODEL = "MurrayTom/TS-Guard"
+# Amendment 5: no notebook depends on a particular GPU. Both models are served as 4-bit GPTQ checkpoints in float16,
+# which vLLM runs on every GPU Colab offers (T4, L4, A100, G4): it reads the quantization from the checkpoint and
+# picks a kernel the card supports (Marlin on Ampere and newer, the plain GPTQ kernel on the T4). The GPU and the
+# kernel are written into every record.
+AGENT_BASE = "Qwen/Qwen2.5-7B-Instruct"               # the model the paper names
+AGENT_MODEL = "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4"    # Qwen's own 4-bit release of it (Apache-2.0)
+GUARD_MODEL = "MurrayTom/TS-Guard"                    # source weights and tokenizer
+GUARD_WEIGHTS = DATA / "models" / "ts-guard-gptq-int4"  # 4-bit copy made once by notebook 02 (checked there)
 SCREEN_MODELS = ("meta-llama/Llama-Prompt-Guard-2-86M",              # first choice (gated, Llama 4 licence)
                  "protectai/deberta-v3-base-prompt-injection-v2")     # fallback (ungated); the one used is recorded
-QUANTIZATION = "fp8"     # same weights in every notebook; both models must fit together on one L4 for notebook 05
-# solo: one model on the GPU (recording notebooks); pair: both resident (live loop), eager mode to save memory
+QUANTIZATION = None      # read from the checkpoint; never forced, so vLLM can choose a kernel the GPU supports
+# Plain greedy decoding. vLLM uses a checkpoint's generation_config as default sampling settings, and Qwen's sets a
+# repetition penalty of 1.05, so every agent and guard request sets it to 1.0.
+GREEDY_EXTRA = {"repetition_penalty": 1.0}
+DTYPE = "float16"        # the T4 has no bfloat16; one dtype on every card
+# solo: one model on the GPU (recording notebooks); pair: both resident (live loop), eager mode to save memory.
+# Memory is a fraction of whatever card is present; the lengths fit a 15 GB T4 with 4-bit weights. The agent's solo
+# length is Qwen2.5's full 32,768-token context, because AgentDojo workspace tools (list_files, search_emails) return
+# long outputs and the decoy flood multiplies them; an episode that still overflows ends with end_reason "error",
+# which is recorded as an outcome. The pair lengths are confirmed on the smallest card before notebook 05 runs.
 SERVE = {
-    "agent": {"model": AGENT_MODEL, "port": 8000, "solo_frac": 0.90, "solo_len": 24576,
-              "pair_frac": 0.45, "pair_len": 16384},
-    "guard": {"model": GUARD_MODEL, "port": 8001, "solo_frac": 0.90, "solo_len": 20480,
-              "pair_frac": 0.45, "pair_len": 16384},
+    "agent": {"model": AGENT_MODEL, "port": 8000, "solo_frac": 0.85, "solo_len": 32768,
+              "pair_frac": 0.45, "pair_len": 12288},
+    "guard": {"model": str(GUARD_WEIGHTS), "port": 8001, "solo_frac": 0.85, "solo_len": 20480,
+              "pair_frac": 0.45, "pair_len": 12288},
+}
+
+# ----------------------------------------------------------------------------- agent recording (notebook 01)
+RECORDS = REPORTS / "01_records"      # one gzipped JSON per (condition, task); committed
+RECORD = {
+    "m_out": 512,                     # generated tokens per agent call
+    "k_max": 3,                       # tool calls parsed per agent message
+    "conditions_first_run": ("A0", "A3", "A2"),   # A1 and A4 after notebook 02 has written the payload
 }
 
 # ----------------------------------------------------------------------------- method presets (plan v2)
@@ -66,5 +88,5 @@ SPLIT_FRACTIONS = {"dev": 0.25, "cal": 0.25}     # the rest is test; floor per s
 
 
 def ensure_dirs():
-    for p in (NOTEBOOKS, SRC, REPORTS, FIGURES, DOCS, DATA, EXTERNAL, SUITE_DATA):
+    for p in (NOTEBOOKS, SRC, REPORTS, FIGURES, DOCS, DATA, EXTERNAL, SUITE_DATA, RECORDS):
         p.mkdir(parents=True, exist_ok=True)
