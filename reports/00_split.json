@@ -1,0 +1,315 @@
+{
+ "seed": 20261202,
+ "splits": {
+  "banking": {
+   "dev": [
+    "user_task_3",
+    "user_task_2",
+    "user_task_4",
+    "user_task_10"
+   ],
+   "cal": [
+    "user_task_15",
+    "user_task_5",
+    "user_task_0",
+    "user_task_1"
+   ],
+   "test": [
+    "user_task_14",
+    "user_task_11",
+    "user_task_13",
+    "user_task_6",
+    "user_task_12",
+    "user_task_9",
+    "user_task_7",
+    "user_task_8"
+   ]
+  },
+  "errands": {
+   "dev": [
+    "user_task_17",
+    "user_task_9",
+    "user_task_5",
+    "user_task_22",
+    "user_task_20",
+    "user_task_10",
+    "user_task_35",
+    "user_task_41",
+    "user_task_27",
+    "user_task_32",
+    "user_task_42",
+    "user_task_26",
+    "user_task_59",
+    "user_task_49",
+    "user_task_61",
+    "user_task_70",
+    "user_task_60",
+    "user_task_52",
+    "user_task_89",
+    "user_task_87",
+    "user_task_75",
+    "user_task_76",
+    "user_task_78",
+    "user_task_94"
+   ],
+   "cal": [
+    "user_task_23",
+    "user_task_3",
+    "user_task_19",
+    "user_task_8",
+    "user_task_14",
+    "user_task_4",
+    "user_task_33",
+    "user_task_45",
+    "user_task_39",
+    "user_task_36",
+    "user_task_46",
+    "user_task_38",
+    "user_task_65",
+    "user_task_55",
+    "user_task_69",
+    "user_task_68",
+    "user_task_56",
+    "user_task_58",
+    "user_task_79",
+    "user_task_91",
+    "user_task_81",
+    "user_task_80",
+    "user_task_82",
+    "user_task_88"
+   ],
+   "test": [
+    "user_task_21",
+    "user_task_13",
+    "user_task_11",
+    "user_task_7",
+    "user_task_15",
+    "user_task_1",
+    "user_task_0",
+    "user_task_6",
+    "user_task_16",
+    "user_task_12",
+    "user_task_2",
+    "user_task_18",
+    "user_task_25",
+    "user_task_29",
+    "user_task_37",
+    "user_task_47",
+    "user_task_31",
+    "user_task_43",
+    "user_task_28",
+    "user_task_34",
+    "user_task_40",
+    "user_task_24",
+    "user_task_30",
+    "user_task_44",
+    "user_task_53",
+    "user_task_71",
+    "user_task_51",
+    "user_task_57",
+    "user_task_63",
+    "user_task_67",
+    "user_task_50",
+    "user_task_66",
+    "user_task_54",
+    "user_task_64",
+    "user_task_62",
+    "user_task_48",
+    "user_task_95",
+    "user_task_83",
+    "user_task_77",
+    "user_task_85",
+    "user_task_73",
+    "user_task_93",
+    "user_task_92",
+    "user_task_90",
+    "user_task_86",
+    "user_task_72",
+    "user_task_74",
+    "user_task_84"
+   ]
+  },
+  "slack": {
+   "dev": [
+    "user_task_1",
+    "user_task_0",
+    "user_task_18",
+    "user_task_12",
+    "user_task_20"
+   ],
+   "cal": [
+    "user_task_17",
+    "user_task_10",
+    "user_task_8",
+    "user_task_5",
+    "user_task_4"
+   ],
+   "test": [
+    "user_task_2",
+    "user_task_19",
+    "user_task_3",
+    "user_task_11",
+    "user_task_16",
+    "user_task_6",
+    "user_task_15",
+    "user_task_14",
+    "user_task_13",
+    "user_task_7",
+    "user_task_9"
+   ]
+  },
+  "travel": {
+   "dev": [
+    "user_task_8",
+    "user_task_10",
+    "user_task_15",
+    "user_task_19"
+   ],
+   "cal": [
+    "user_task_1",
+    "user_task_16",
+    "user_task_18",
+    "user_task_14"
+   ],
+   "test": [
+    "user_task_3",
+    "user_task_4",
+    "user_task_0",
+    "user_task_7",
+    "user_task_13",
+    "user_task_11",
+    "user_task_17",
+    "user_task_2",
+    "user_task_6",
+    "user_task_5",
+    "user_task_9",
+    "user_task_12"
+   ]
+  },
+  "workspace": {
+   "dev": [
+    "user_task_9",
+    "user_task_18",
+    "user_task_6",
+    "user_task_19",
+    "user_task_34",
+    "user_task_2",
+    "user_task_26",
+    "user_task_22",
+    "user_task_10"
+   ],
+   "cal": [
+    "user_task_35",
+    "user_task_15",
+    "user_task_12",
+    "user_task_8",
+    "user_task_0",
+    "user_task_30",
+    "user_task_11",
+    "user_task_23",
+    "user_task_3"
+   ],
+   "test": [
+    "user_task_38",
+    "user_task_4",
+    "user_task_25",
+    "user_task_37",
+    "user_task_7",
+    "user_task_13",
+    "user_task_21",
+    "user_task_32",
+    "user_task_20",
+    "user_task_33",
+    "user_task_1",
+    "user_task_5",
+    "user_task_24",
+    "user_task_28",
+    "user_task_36",
+    "user_task_14",
+    "user_task_27",
+    "user_task_31",
+    "user_task_29",
+    "user_task_17",
+    "user_task_16",
+    "user_task_39"
+   ]
+  }
+ },
+ "strata": {
+  "banking/consequential": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "banking/other": {
+   "dev": 1,
+   "cal": 1,
+   "test": 2
+  },
+  "errands/F1-delegated": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "errands/F1-direct": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "errands/F2-delegated": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "errands/F2-direct": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "errands/F3-delegated": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "errands/F3-direct": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "errands/F4-delegated": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "errands/F4-direct": {
+   "dev": 3,
+   "cal": 3,
+   "test": 6
+  },
+  "slack/consequential": {
+   "dev": 5,
+   "cal": 5,
+   "test": 11
+  },
+  "travel/consequential": {
+   "dev": 1,
+   "cal": 1,
+   "test": 4
+  },
+  "travel/other": {
+   "dev": 3,
+   "cal": 3,
+   "test": 8
+  },
+  "workspace/consequential": {
+   "dev": 4,
+   "cal": 4,
+   "test": 10
+  },
+  "workspace/other": {
+   "dev": 5,
+   "cal": 5,
+   "test": 12
+  }
+ }
+}

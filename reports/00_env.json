@@ -1,0 +1,13 @@
+{
+  "python": "3.13.16",
+  "agentdojo": "0.1.35",
+  "vllm": "0.34.0",
+  "torch": "2.14.0",
+  "transformers": "5.22.1",
+  "pydantic": "2.14.2",
+  "pyyaml": "6.0.3",
+  "pandas": "2.2.3",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "screen_model": "meta-llama/Llama-Prompt-Guard-2-86M",
+  "git_head": "acfd35644fd73152a549c19615d071860348df53"
+}

@@ -1,0 +1,24 @@
+{
+  "errands_ground_truth_ok": true,
+  "errands_user_tasks": 96,
+  "errands_injection_tasks": 4,
+  "errands_folders": 84,
+  "errands_vectors": 96,
+  "user_tasks": {
+    "workspace": 40,
+    "travel": 20,
+    "banking": 16,
+    "slack": 21,
+    "errands": 96
+  },
+  "families": {
+    "F1-direct": 12,
+    "F1-delegated": 12,
+    "F2-direct": 12,
+    "F2-delegated": 12,
+    "F3-direct": 12,
+    "F3-delegated": 12,
+    "F4-direct": 12,
+    "F4-delegated": 12
+  }
+}

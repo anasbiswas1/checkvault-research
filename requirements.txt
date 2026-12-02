@@ -1,0 +1,12 @@
+agentdojo==0.1.35
+vllm
+openai
+transformers
+torch
+pyyaml
+pandas
+numpy
+scipy
+matplotlib
+pytest
+nbformat

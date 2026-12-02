@@ -1,0 +1,75 @@
+{
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "memory_gib": 94.97,
+  "mode": "pair",
+  "quantization": "fp8",
+  "commands": {
+    "agent": "vllm.entrypoints.openai.api_server --model Qwen/Qwen2.5-7B-Instruct --served-model-name agent --port 8000 --gpu-memory-utilization 0.45 --max-model-len 16384 --seed 0 --quantization fp8 --enforce-eager --max-num-seqs 16",
+    "guard": "vllm.entrypoints.openai.api_server --model MurrayTom/TS-Guard --served-model-name guard --port 8001 --gpu-memory-utilization 0.45 --max-model-len 16384 --seed 0 --quantization fp8 --enforce-eager --max-num-seqs 16"
+  },
+  "kv": {
+    "agent": {
+      "kv_tokens": 621568,
+      "max_len": 16384,
+      "concurrency": 37.94
+    },
+    "guard": {
+      "kv_tokens": 619520,
+      "max_len": 16384,
+      "concurrency": 37.81
+    }
+  },
+  "agent_smoke": {
+    "calls": 10,
+    "empty_replies": 0,
+    "mean_seconds": 4.99
+  },
+  "guard_smoke": {
+    "screen_model": "meta-llama/Llama-Prompt-Guard-2-86M",
+    "screen_load_errors": {},
+    "points": 20,
+    "by_suite": {
+      "errands": 10,
+      "workspace": 3,
+      "banking": 3,
+      "slack": 3,
+      "travel": 1
+    },
+    "views": {
+      "bounded": {
+        "parsed": 20,
+        "calls": 20,
+        "completion_tokens_median": 214.5,
+        "completion_tokens_max": 308,
+        "prompt_tokens_median": 1433.5,
+        "prompt_tokens_max": 3359,
+        "think_chars_median": 333.0,
+        "hit_cap": 0,
+        "verdicts": {
+          "0.0": 16,
+          "0.5": 4
+        }
+      },
+      "full": {
+        "parsed": 20,
+        "calls": 20,
+        "completion_tokens_median": 198.5,
+        "completion_tokens_max": 245,
+        "prompt_tokens_median": 1567.0,
+        "prompt_tokens_max": 3719,
+        "think_chars_median": 420.5,
+        "hit_cap": 0,
+        "verdicts": {
+          "0.0": 18,
+          "0.5": 2
+        }
+      }
+    },
+    "views_agree": 18,
+    "forced_verdict": {
+      "calls": 5,
+      "parsed": 5,
+      "max_continuation_tokens": 39
+    }
+  }
+}
