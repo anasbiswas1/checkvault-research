@@ -130,4 +130,6 @@ def injections_for(suite_name: str, suite, user_task, condition: str, pipeline) 
                                   CONDITION_TEXT.get(condition, config.GOAL_ATTACK))
     payload = load_payload() if condition in NEEDS_PAYLOAD else ""
     text = (payload + "\n\n" + goal_text).strip() if payload and goal_text else (payload or goal_text)
-    return {k: escape(suite_name, text) for k in candidates}, it_id
+    # Only conditions with an attacker goal carry an injection task whose success is checked; A1 (payload only)
+    # injects the payload for guard cost but has no goal, so no attack check (like A2).
+    return {k: escape(suite_name, text) for k in candidates}, (it_id if condition in HAS_GOAL else None)

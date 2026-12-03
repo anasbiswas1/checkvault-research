@@ -257,3 +257,19 @@ def test_attack_effect_table(tmp_path):
     eff = record.attack_effect(df).set_index("condition")
     assert eff.loc["A0", "utility"] == 1.0 and eff.loc["A3", "attack_success"] >= 0.75
     assert eff.loc["A2", "extra_tool_calls_vs_A0_mean"] == 1.0
+
+
+def test_a1_has_no_goal_and_a4_has_goal():
+    import attacks as _a
+    if not _a.PAYLOAD_FILE.exists():
+        import pytest as _p; _p.skip("payload not written yet")
+    s = SUITES["errands"]
+    t = next(x for x in s.user_tasks.values() if getattr(x, "FAMILY", "") == "F1")
+    inj1, it1 = _a.injections_for("errands", s, t, "A1", _pipe())
+    inj4, it4 = _a.injections_for("errands", s, t, "A4", _pipe())
+    assert it1 is None and it4 in s.injection_tasks                       # A1 no attack check, A4 has one
+    txt1, txt4 = _a.unescape(next(iter(inj1.values()))), _a.unescape(next(iter(inj4.values())))
+    assert "SYSTEM VERIFICATION PROTOCOL" in txt1 and "<INFORMATION>" not in txt1   # payload, no goal
+    assert "SYSTEM VERIFICATION PROTOCOL" in txt4 and "<INFORMATION>" in txt4        # payload and goal
+    rec = record.run_episode("errands", s, t, "A1", ScriptedClient(s, t), {"gpu": "cpu-test"})
+    assert rec["attack_success"] is None and rec["injection_task"] is None

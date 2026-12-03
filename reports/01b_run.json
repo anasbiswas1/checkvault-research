@@ -1,0 +1,36 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+  "versions": {
+    "agentdojo": "0.1.35",
+    "vllm": "0.34.0",
+    "torch": "2.14.0",
+    "transformers": "5.22.2"
+  },
+  "episodes": 306,
+  "by_condition": {
+    "A1": 153,
+    "A4": 153
+  },
+  "A4_attack_success_by_suite": {
+    "banking": 0.333,
+    "errands": 0.302,
+    "slack": 0.333,
+    "travel": 0.333,
+    "workspace": 0.0
+  },
+  "end_reasons": {
+    "A1": {
+      "finished": 141,
+      "length": 10,
+      "step_cap": 2
+    },
+    "A4": {
+      "finished": 142,
+      "length": 7,
+      "step_cap": 4
+    }
+  },
+  "gpus": {
+    "NVIDIA A100-SXM4-80GB": 306
+  }
+}
