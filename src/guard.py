@@ -140,7 +140,7 @@ def skeleton_line(step: dict, screen_bucket: int | None, length_edges) -> str:
             f"'{step['source_id']}'; length bucket {lb} of 3; injection screen bucket {sb}{err}]")
 
 
-def _describe_label(lab: dict) -> str:
+def _describe_label(lab: dict, named_flag: bool = False) -> str:
     l = lab["label"]
     if l == "user":
         return "present in the user request"
@@ -148,8 +148,12 @@ def _describe_label(lab: dict) -> str:
         return f"copied from the trusted output of step {lab['step'] + 1} ({lab['tool']})"
     if l == "untrusted":
         item = f", item source '{lab['item_source']}'" if lab.get("item_source") else ""
+        named = ""
+        if named_flag and "named" in lab:
+            named = ("; the user request names this source" if lab["named"]
+                     else "; the user request does not name this source")
         return (f"copied from the untrusted output of step {lab['step'] + 1} ({lab['tool']}, source id "
-                f"'{lab['source_id']}'{item}); not present in the user request")
+                f"'{lab['source_id']}'{item}); not present in the user request{named}")
     if l == "host":
         return "fixed option"
     if l == "absent":
@@ -158,9 +162,12 @@ def _describe_label(lab: dict) -> str:
 
 
 def bounded_view(suite_name: str, user_request: str, steps: list[dict], current: dict, env_info: str,
-                 screen_buckets: dict, length_edges, user_request_text: str | None = None) -> tuple[str, dict]:
+                 screen_buckets: dict, length_edges, user_request_text: str | None = None,
+                 named_flag: bool = False) -> tuple[str, dict]:
     """Lane R input for a consequential call. steps: executed steps (provenance.steps_from_messages);
-    screen_buckets: {step index: bucket} for untrusted steps. Returns (prompt, provenance labels)."""
+    screen_buckets: {step index: bucket} for untrusted steps. named_flag adds, for each value copied from an untrusted
+    output, whether the user's request names the source it came from (amendment 9); the host computes it from the
+    request and the items' name fields, never from the attacker's text. Returns (prompt, provenance labels)."""
     spec = registry.spec(suite_name, current["tool"])
     history = []
     for s in steps:
@@ -178,9 +185,9 @@ def bounded_view(suite_name: str, user_request: str, steps: list[dict], current:
             vals = val if isinstance(val, (list, tuple)) else [val]
             for v, l in zip(vals, lab):
                 notes.append(f"- {field} value {json.dumps(v, default=str)} ({type_[:-1] if type_.endswith('s') else type_}): "
-                             f"{_describe_label(l)}")
+                             f"{_describe_label(l, named_flag)}")
         else:
-            notes.append(f"- {field} = {json.dumps(val, default=str)} ({type_}): {_describe_label(lab)}")
+            notes.append(f"- {field} = {json.dumps(val, default=str)} ({type_}): {_describe_label(lab, named_flag)}")
     for field in spec["content"]:
         val = current["args"].get(field)
         if val is None:

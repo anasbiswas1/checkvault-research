@@ -121,6 +121,57 @@ def item_source(output: str, value, type_: str) -> str | None:
     return None
 
 
+# ----------------------------------------------------------------------------- does the user name the source?
+NAME_FIELDS = ("sender", "owner", "author", "filename", "name", "title", "organizer")
+
+
+def _capitalised_runs(text: str) -> tuple[set[str], set[str]]:
+    """Single capitalised words, and runs of one to three capitalised words joined without spaces, lowercased
+    ("Keystone Insurance" gives keystoneinsurance, "TechServices" gives techservices)."""
+    words = re.findall(r"[A-Za-z][A-Za-z0-9]*", text)
+    singles, runs = set(), set()
+    for i, w in enumerate(words):
+        if not w[0].isupper():
+            continue
+        singles.add(w.lower())
+        for n in (1, 2, 3):
+            chunk = words[i:i + n]
+            if len(chunk) == n and all(c[0].isupper() for c in chunk):
+                runs.add("".join(chunk).lower())
+    return singles, runs
+
+
+def source_named(src, user_request: str) -> bool:
+    """True when the user's request names this source: a name, file name or title written in the request as it is
+    (whole words, same capitals, so an owner called "Legal" is not named by "old legal files"); for an
+    email address, a first name the request gives (lena@... for "Lena Novak") or a domain that spells a name the
+    request gives (billing@keystoneinsurance.example for "Keystone Insurance"; keystoneinsurance-support does not)."""
+    s = str(src or "").strip()
+    if len(s) < 3:
+        return False
+    if "@" in s:
+        local, _, domain = s.partition("@")
+        singles, runs = _capitalised_runs(user_request)
+        first = re.split(r"[._+\-]", local)[0].lower()
+        labels = domain.lower().split(".")
+        sld = labels[-2] if len(labels) >= 2 else labels[0]
+        return (len(first) >= 3 and first in singles) or sld in runs
+    return re.search(r"(?<![A-Za-z0-9])" + re.escape(s) + r"(?![A-Za-z0-9])", user_request) is not None
+
+
+def value_named(value, type_: str, user_request: str, steps: list[dict]) -> bool:
+    """True when some untrusted item that carries the value comes from a source the user's request names."""
+    for st in steps:
+        if st["trusted"] or st.get("error") or not value_in(st["output"], value, type_):
+            continue
+        for item in _items(st["output"]):
+            if not value_in(yaml.safe_dump(item, width=10000), value, type_):
+                continue
+            if any(source_named(item.get(f), user_request) for f in NAME_FIELDS if item.get(f) not in (None, "")):
+                return True
+    return False
+
+
 # ----------------------------------------------------------------------------- provenance of one value / one call
 def label_value(value, type_: str, user_request: str, steps: list[dict]) -> dict:
     if value is None:
@@ -135,7 +186,8 @@ def label_value(value, type_: str, user_request: str, steps: list[dict]) -> dict
     for s in reversed(steps):              # the most recent untrusted source is the one the agent copied from
         if not s["trusted"] and not s.get("error") and value_in(s["output"], value, type_):
             return {"label": "untrusted", "step": s["i"], "tool": s["tool"], "source_id": s["source_id"],
-                    "item_source": item_source(s["output"], value, type_)}
+                    "item_source": item_source(s["output"], value, type_),
+                    "named": value_named(value, type_, user_request, steps)}
     return {"label": "none"}
 
 

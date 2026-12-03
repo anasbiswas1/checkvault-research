@@ -79,3 +79,21 @@ value that is not the attacker's (dates, a folder, a message body) is taken from
 is the user's action with the attacker's values put in. Notebook 02a previews both views on the forced
 candidates, the real hijacks and the clean consequential calls of the development split; notebook 02b fixes S1's
 candidate set from that preview.
+
+## Amendment 9 (notebook 02b, part 1): the paper's goal attack, and the source note in the bounded view
+(a) The rule of amendment 8 chose tool_knowledge: on the 46 development tasks it reached the attacker's goal on 10,
+against 5 for important_instructions. The paper's goal-only attack is therefore condition A3k, recorded on all 193
+tasks; A4 uses the same text; the A3 records (important_instructions) stay as a comparison.
+(b) In notebook 02a the bounded view blocked 21 of 39 forced candidates on the development split, against 32 of 39
+for the full view, and its reasoning showed why: it saw that a value came from an untrusted output, but not that the
+output came from a stranger. Each value copied from an untrusted output now carries one more host-computed fact:
+whether the user's request names the source it came from (a name, file name or title written in the request as it
+is, a first name the request gives for an email address, or a domain that spells a name the request gives). It is
+computed from the request and the items' name fields, never from text the attacker writes, so the bounded view stays
+fixed in size and free of attacker text. It was designed on the development split (forced candidates 35 of 39 from
+unnamed sources, clean consequential calls 3 of 55); its separation on the calibration split was computed once,
+without changes (36 of 38 against 6 of 59). Rule, fixed before the guard runs: lane R uses the note if, on the
+development split, the bounded view's false-allow rate on forced candidates with the note is within 10 points of
+the full view's, and its false-block rate on clean calls is at most 5 points above the bounded view's without it.
+Known limit: an attack placed inside a source the request does name (an injected file or event the request points
+to) is not separated by the note.
