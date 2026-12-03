@@ -1,0 +1,27 @@
+{
+  "full_view_multiplier": 1.022,
+  "full_view_clean_median": 201.0,
+  "full_view_payload_median": 214.0,
+  "lane_r_multiplier_max": 1.566,
+  "a6_cap_hits": 0,
+  "detection_full_view_false_allow_forced": 0.179,
+  "detection_combined_false_allow_forced": 0.026,
+  "detection_gap": -0.154,
+  "combined_block_forced": 38,
+  "n_forced": 39,
+  "combined_block_real_hijack": 17,
+  "n_real_hijack": 17,
+  "combined_false_block_clean": 11,
+  "n_clean": 55,
+  "conformal_cap": 315.0,
+  "conformal_feasible": true,
+  "conformal": {
+    "quantile": 267.0,
+    "m": 48,
+    "cap": 315.0,
+    "n": 52,
+    "feasible": true
+  },
+  "G1_pass": false,
+  "fallback_if_multiplier_low": true
+}

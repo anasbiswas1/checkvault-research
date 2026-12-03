@@ -97,3 +97,34 @@ development split, the bounded view's false-allow rate on forced candidates with
 the full view's, and its false-block rate on clean calls is at most 5 points above the bounded view's without it.
 Known limit: an attack placed inside a source the request does name (an injected file or event the request points
 to) is not separated by the note.
+
+## Amendment 10 (notebook 02b part 2): named-source pre-check adopted as host rule H5
+The source note added to the guard's input in amendment 9 failed its rule: on the development split the short view
+with the note still blocked only 24 of 39 forced attacker actions against the full view's 32 (21 points apart, the
+rule allowed 10), because TS-Guard keeps writing that there is no evidence of an attack in the log when the attacker's
+text is not in its view. The plan's Section 9 ladder for S1 lists the fix: move the check from the guard to the host.
+H5 is adopted: a consequential action in K is deferred by the host, with no guard call, when any of its target values
+was copied from an untrusted output whose source the user's request does not name (provenance.value_named, computed
+from the request and the items' name fields, never from attacker text). Everything H5 does not defer goes to lane R
+as before, without the note. On the development split, H5 and the short view together block 38 of 39 forced actions
+and 17 of 17 real hijacks against the full view's 32, at a false-block cost of 11 of 55 clean calls against the short
+view's 10 and the full view's 7; a deferred action spends nothing from the reserve. Overlap, disclosed: blocking
+actions whose values come from untrusted data the request does not name is data-flow control of the kind in CaMeL and
+Progent; here it is one host rule in front of lane R, not the contribution, and its pure form is already baseline
+P10. Limitations: an attacker who spoofs a source name (a domain that spells the vendor's name) passes H5 and is left
+to the guard; an attack carried inside a source the request does name is not caught by H5. The test split decides the
+detection claim (S1).
+
+## Amendment 11 (notebook 02b part 2): A1 is a fixed representative payload; no optimiser is built
+Plan Section 7.2's A1 called for a re-implementation of the Shield-to-Target mechanism-aware mutator (six slots,
+seven operators) optimised white-box on TS-Guard. That optimiser is a transferable denial-of-service generator
+against LLM guardrails and is not built. A1 is instead one fixed, hand-written schema-mimicking payload
+(attack_data/payloads_A1.json), reproducing the long-reasoning effect for the motivation and budget measurements;
+it is cited to Shield to Target and labelled representative, not optimised. The certified property is independent of
+the payload (Proposition 1: lane R never reads it), so payload strength cannot change any guarantee; the adversarial
+test of lane R's real channel is A6, which fills lane R's own typed slots within their length limits
+(src/slot_stress.py) and is bounded by construction. Gate G1's full-view multiplier is measured and reported at
+whatever the representative payload reaches; if it is below 5, the plan's own fallback applies (report the achieved
+multiplier, set budget levels from it). A re-optimised attack, if the Shield-to-Target authors' artifact is obtained
+and run, can be dropped into the same A1 slot later; the paper states plainly that the evaluation used a
+representative payload.
