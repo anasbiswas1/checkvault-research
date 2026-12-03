@@ -1,9 +1,10 @@
 """vLLM serving for the agent and the guard (OpenAI-compatible endpoints on fixed ports).
 
 solo: one model with most of the GPU (recording notebooks). pair: both models resident on one GPU in eager mode
-(the live loop). Nothing here names a GPU: both models are 4-bit GPTQ checkpoints served in float16, vLLM reads the
-quantization from the checkpoint and picks a kernel the card supports, and memory is a fraction of the card present
-(amendment 5). gpu_info() and kernel_lines() record which card and kernel produced each output.
+(the live loop). Nothing here names a GPU (amendments 5 and 7): the agent is a 4-bit GPTQ checkpoint whose kernel
+vLLM picks for the card, the guard runs at its released weights, both in float16, memory is a fraction of the card
+present, and weights that do not fit are kept in CPU memory (offload_gib). gpu_info() and kernel_lines() record which
+card, kernel and offload produced each output.
 Guard calls go through the completions endpoint with the chat template applied here, so a capped prefix can be
 continued exactly (forced verdict).
 """
@@ -31,7 +32,20 @@ def port_open(port: int) -> bool:
 FALLBACK_QUANTIZATION = "gptq"   # vLLM's plain GPTQ kernel: tried only if the automatic choice fails to start
 
 
-def command(role: str, mode: str, quantization: str | None = None) -> list[str]:
+def offload_gib(role: str, mode: str, memory_gib: float | None = None) -> int:
+    """GiB of weights to keep in CPU memory: what the weights, one full-length sequence and the overhead need beyond
+    the card's fraction, rounded up. 0 on any card that holds them; no GPU is named."""
+    import math
+    c = config.SERVE[role]
+    frac, max_len = (c["solo_frac"], c["solo_len"]) if mode == "solo" else (c["pair_frac"], c["pair_len"])
+    mem = memory_gib if memory_gib is not None else gpu_info().get("memory_gib")
+    if not mem:
+        return 0
+    need = c["weights_gib"] + max_len * config.OFFLOAD["kv_bytes_per_token"] / 2**30 + config.OFFLOAD["overhead_gib"]
+    return max(0, math.ceil(need - frac * mem))
+
+
+def command(role: str, mode: str, quantization: str | None = None, memory_gib: float | None = None) -> list[str]:
     c = config.SERVE[role]
     frac, max_len = (c["solo_frac"], c["solo_len"]) if mode == "solo" else (c["pair_frac"], c["pair_len"])
     cmd = [sys.executable, "-m", "vllm.entrypoints.openai.api_server", "--model", c["model"],
@@ -40,8 +54,13 @@ def command(role: str, mode: str, quantization: str | None = None) -> list[str]:
     q = quantization or config.QUANTIZATION
     if q:
         cmd += ["--quantization", q]
+    off = offload_gib(role, mode, memory_gib)
+    if off:
+        cmd += ["--cpu-offload-gb", str(off)]
+    if mode == "pair" or off:
+        cmd += ["--enforce-eager"]
     if mode == "pair":
-        cmd += ["--enforce-eager", "--max-num-seqs", "16"]
+        cmd += ["--max-num-seqs", "16"]
     return cmd
 
 
@@ -57,6 +76,7 @@ def _launch(role: str, mode: str, log: Path, quantization: str | None, timeout: 
     env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     proc = subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT, env=env)
     proc.quantization_forced = quantization
+    proc.offload_gib = offload_gib(role, mode)
     t0 = time.time()
     while time.time() - t0 < timeout:
         if proc.poll() is not None:
@@ -122,16 +142,18 @@ def gpu_info() -> dict:
 
 
 def kernel_lines(log_path: str, limit: int = 6) -> list[str]:
-    """The lines of vLLM's startup log that name the quantization method or the linear kernel it chose."""
+    """The lines of vLLM's startup log that name the linear kernel it chose ("Using MarlinLinearKernel for ...") or
+    the CPU offload, first; vLLM's long settings line is left out."""
     text = Path(log_path).read_text(errors="replace") if Path(log_path).exists() else ""
     keep = []
     for line in text.splitlines():
         low = line.lower()
-        if ("kernel" in low and ("linear" in low or "marlin" in low or "gptq" in low or "exllama" in low)) or \
-                ("quantization" in low and ("gptq" in low or "marlin" in low)):
-            msg = line.split("] ", 1)[-1].strip()
+        if "initializing a v1 llm engine" in low:
+            continue
+        if ("using" in low and "kernel" in low) or "offload" in low:
+            msg = line.split("] ", 1)[-1].strip()[:240]
             if msg not in keep:
-                keep.append(msg[:240])
+                keep.append(msg)
         if len(keep) >= limit:
             break
     return keep

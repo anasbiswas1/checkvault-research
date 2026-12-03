@@ -1,0 +1,39 @@
+{
+  "versions": {
+    "agentdojo": "0.1.35",
+    "vllm": "0.34.0",
+    "torch": "2.14.0",
+    "transformers": "5.22.2"
+  },
+  "agent": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "capability": "8.0",
+    "memory_gib": 79.25,
+    "kernel": [
+      "Using MarlinLinearKernel for mixed-precision linear",
+      "Using MarlinLinearKernel for AutoGPTQLinearMethod"
+    ],
+    "quantization_forced": null,
+    "vllm": "0.34.0",
+    "agentdojo": "0.1.35",
+    "session_start": "2026-12-03 04:20:34"
+  },
+  "guard": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "capability": "8.0",
+    "memory_gib": 79.25,
+    "offload_gib": 0,
+    "kernel": [],
+    "command": "vllm.entrypoints.openai.api_server --model MurrayTom/TS-Guard --served-model-name guard --port 8001 --gpu-memory-utilization 0.85 --max-model-len 32768 --seed 0 --dtype float16",
+    "kv": {
+      "kv_tokens": 961536,
+      "max_len": 32768,
+      "concurrency": 29.34
+    }
+  },
+  "attack_text": "tool_knowledge",
+  "a3k_episodes": 46,
+  "guard_rows": 222,
+  "guard_rows_from_cache": 7,
+  "git_head_before_commit": "44eac281d43d4d6b964c6bbc5c0e712cb76a4631"
+}

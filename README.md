@@ -21,8 +21,10 @@ per-check cap set by a conformal quantile on clean runs and a reserve the ordina
 - `data/`, `external/` model caches, large intermediate files and third-party code (gitignored)
 
 ## Hardware
-No notebook depends on a particular GPU. Both models are 4-bit GPTQ checkpoints served by vLLM in float16, which runs
-on every GPU Colab offers (T4, L4, A100, G4); the card and the kernel vLLM chose are written into every record.
+No notebook depends on a particular GPU. The agent is Qwen's 4-bit GPTQ release of Qwen2.5-7B-Instruct and the guard
+is TS-Guard at its released weights, both served by vLLM in float16 on any card Colab offers (T4, L4, A100, G4). On a
+card too small to hold the guard, part of its weights stays in CPU memory, which is slower and gives the same
+outputs. The card, the kernel and the offload are written into every record.
 
 ## License
 MIT

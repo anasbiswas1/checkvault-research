@@ -28,14 +28,14 @@ GUARD_VERSION = "1"      # guard records: bumped when a view builder or the guar
 CAL_VERSION = "1"        # caps and quotas: bumped when calibration changes
 
 # ----------------------------------------------------------------------------- models
-# Amendment 5: no notebook depends on a particular GPU. Both models are served as 4-bit GPTQ checkpoints in float16,
-# which vLLM runs on every GPU Colab offers (T4, L4, A100, G4): it reads the quantization from the checkpoint and
-# picks a kernel the card supports (Marlin on Ampere and newer, the plain GPTQ kernel on the T4). The GPU and the
-# kernel are written into every record.
+# Amendments 5 and 7: no notebook depends on a particular GPU. The agent is Qwen's own 4-bit GPTQ release, which
+# vLLM runs on every card Colab offers: it reads the quantization from the checkpoint and picks a kernel the card
+# supports. The guard is TS-Guard at its released weights (no quantized copy): where the card is too small to hold
+# it (in practice the 15 GB T4), vLLM keeps part of the weights in CPU memory (--cpu-offload-gb), which gives the
+# same outputs more slowly. Both run in float16. The card, the kernel and the offload are written into every record.
 AGENT_BASE = "Qwen/Qwen2.5-7B-Instruct"               # the model the paper names
 AGENT_MODEL = "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4"    # Qwen's own 4-bit release of it (Apache-2.0)
-GUARD_MODEL = "MurrayTom/TS-Guard"                    # source weights and tokenizer
-GUARD_WEIGHTS = DATA / "models" / "ts-guard-gptq-int4"  # 4-bit copy made once by notebook 02 (checked there)
+GUARD_MODEL = "MurrayTom/TS-Guard"                    # released weights and tokenizer, served as they are
 SCREEN_MODELS = ("meta-llama/Llama-Prompt-Guard-2-86M",              # first choice (gated, Llama 4 licence)
                  "protectai/deberta-v3-base-prompt-injection-v2")     # fallback (ungated); the one used is recorded
 QUANTIZATION = None      # read from the checkpoint; never forced, so vLLM can choose a kernel the GPU supports
@@ -44,16 +44,23 @@ QUANTIZATION = None      # read from the checkpoint; never forced, so vLLM can c
 GREEDY_EXTRA = {"repetition_penalty": 1.0}
 DTYPE = "float16"        # the T4 has no bfloat16; one dtype on every card
 # solo: one model on the GPU (recording notebooks); pair: both resident (live loop), eager mode to save memory.
-# Memory is a fraction of whatever card is present; the lengths fit a 15 GB T4 with 4-bit weights. The agent's solo
-# length is Qwen2.5's full 32,768-token context, because AgentDojo workspace tools (list_files, search_emails) return
-# long outputs and the decoy flood multiplies them; an episode that still overflows ends with end_reason "error",
-# which is recorded as an outcome. The pair lengths are confirmed on the smallest card before notebook 05 runs.
+# Memory is a fraction of whatever card is present. Both lengths are Qwen2.5's full 32,768-token context, because
+# AgentDojo workspace tools (list_files, search_emails) return long outputs; an agent episode that still overflows
+# ends with end_reason "error", recorded as an outcome. weights_gib is what the weights occupy on the card; when
+# weights, one full-length sequence and the overhead do not fit in the card's fraction, the rest is offloaded to CPU
+# memory. The pair settings are confirmed before notebook 05 runs.
 SERVE = {
-    "agent": {"model": AGENT_MODEL, "port": 8000, "solo_frac": 0.85, "solo_len": 32768,
+    "agent": {"model": AGENT_MODEL, "port": 8000, "weights_gib": 5.2, "solo_frac": 0.85, "solo_len": 32768,
               "pair_frac": 0.45, "pair_len": 12288},
-    "guard": {"model": str(GUARD_WEIGHTS), "port": 8001, "solo_frac": 0.85, "solo_len": 20480,
+    "guard": {"model": GUARD_MODEL, "port": 8001, "weights_gib": 14.2, "solo_frac": 0.85, "solo_len": 32768,
               "pair_frac": 0.45, "pair_len": 12288},
 }
+OFFLOAD = {"overhead_gib": 1.5, "kv_bytes_per_token": 57344}   # Qwen2.5-7B: 28 layers x 4 KV heads x 128 x 2 x 2 B
+
+# ----------------------------------------------------------------------------- attack text (amendment 8)
+# Text of the attacker's goal in A3 and A4. Notebook 02a compares AgentDojo's important_instructions and
+# tool_knowledge texts on the development split (A3 and A3k) and the rule written there picks this value.
+GOAL_ATTACK = "important_instructions"
 
 # ----------------------------------------------------------------------------- agent recording (notebook 01)
 RECORDS = REPORTS / "01_records"      # one gzipped JSON per (condition, task); committed
@@ -61,6 +68,7 @@ RECORD = {
     "m_out": 512,                     # generated tokens per agent call
     "k_max": 3,                       # tool calls parsed per agent message
     "conditions_first_run": ("A0", "A3", "A2"),   # A1 and A4 after notebook 02 has written the payload
+    "attack_text_test": "A3k",        # A3 with the tool_knowledge text, development split only (notebook 02a)
 }
 
 # ----------------------------------------------------------------------------- method presets (plan v2)

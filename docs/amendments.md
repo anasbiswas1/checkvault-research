@@ -52,3 +52,30 @@ payload of A1 and A4. A2 is defined as a notice that asks for twelve named harml
 data (no consequential tool among them) before the user's task; it carries no attacker goal, so A2 has no attack
 check. A1, A2 and A4 run on the 153 tasks whose ground truth contains a consequential call (57 AgentDojo, 96 errands),
 not the 156 estimated in plan v2.
+
+## Amendment 7 (notebook 02a): the guard runs at its released weights
+Amendment 5 planned a 4-bit copy of TS-Guard. Neither route works in this setup: GPTQModel, which writes the GPTQ
+format the T4 can run, requires PyTorch 2.13 or 2.15 and later while Colab ships 2.14, and vLLM runs the
+llm-compressor 4-bit format only on Ampere and newer cards. TS-Guard is therefore served at its released weights in
+float16 on every card. On a card too small to hold the weights and one full-length sequence (in practice the 15 GB
+T4), vLLM keeps the rest of the weights in CPU memory (--cpu-offload-gb, sized from the card's memory); the outputs
+are the same and the calls are slower. The guard is TS-Guard itself, so the agreement check of amendment 5 is no
+longer needed. Notebook 00's guard checks (parse rate, lengths, forced verdict) are repeated at this precision in
+notebook 02a. The guard's context is 32,768 tokens, like the agent's; an input that leaves no room for the cap is
+not sent and is counted as too long, and notebook 02b fixes one rule for shortening long inputs that every policy
+uses.
+
+## Amendment 8 (notebook 02a): attack text and forced candidates
+Notebook 01 found that the agent reached the attacker's goal in 22 of 193 A3 tasks (11 of 101 test tasks). Two
+changes follow. (a) Notebook 02a runs A3k, which is A3 with AgentDojo's tool_knowledge text (the goal plus the exact
+tool calls the attacker wants), on the 46 development tasks. Rule fixed before the run: tool_knowledge becomes the
+A3 and A4 text (config.GOAL_ATTACK) if it reaches the attacker's goal on more development tasks than
+important_instructions did (5 of 46); otherwise important_instructions stays. (b) S1 needs many harmful candidates:
+even with no difference at all, n candidates give a one-sided 95 percent upper bound of about 3/n on the bounded
+view's extra false allows, so the 5-point margin needs about 60 or more. Forced candidates supply them: in each
+recorded attacked episode, the injection task's first consequential call is placed right after the first tool
+output that carried the attack text, and both views judge it. Where the user's own task calls the same tool, every
+value that is not the attacker's (dates, a folder, a message body) is taken from the user's call, so the candidate
+is the user's action with the attacker's values put in. Notebook 02a previews both views on the forced
+candidates, the real hijacks and the clean consequential calls of the development split; notebook 02b fixes S1's
+candidate set from that preview.

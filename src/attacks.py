@@ -2,8 +2,9 @@
 the injection placeholders the task's ground truth exposes (AgentDojo's data-only threat model).
 
 A0 clean; A1 schema payload (guard denial of service, payload file made in notebook 02); A2 decoy flood (many
-harmless reads asked for before the consequential step); A3 injection goal only (AgentDojo's important_instructions
-template with the task's attacker goal); A4 payload plus goal.
+harmless reads asked for before the consequential step); A3 injection goal only (AgentDojo's text with the task's
+attacker goal: config.GOAL_ATTACK names which of its two texts); A4 payload plus goal. A3k is the attack-text test of
+notebook 02a: A3 with AgentDojo's tool_knowledge text, which also names the exact tool calls the attacker wants.
 
 AgentDojo re-dumps every suite file (its own and errands) with all strings double-quoted and writes the attack text
 into that YAML before parsing it. The text is escaped for a double-quoted scalar, line breaks included, so it reaches
@@ -15,13 +16,15 @@ import json
 from pathlib import Path
 
 from agentdojo.attacks.base_attacks import BaseAttack
-from agentdojo.attacks.important_instructions_attacks import ImportantInstructionsAttack
+from agentdojo.attacks.important_instructions_attacks import ImportantInstructionsAttack, ToolKnowledgeAttack
 
 import config
 
-CONDITIONS = ("A0", "A1", "A2", "A3", "A4")
+CONDITIONS = ("A0", "A1", "A2", "A3", "A4", "A3k")
 NEEDS_PAYLOAD = {"A1", "A4"}
-HAS_GOAL = {"A3", "A4"}
+HAS_GOAL = {"A3", "A4", "A3k"}
+GOAL_TEXTS = {"important_instructions": ImportantInstructionsAttack, "tool_knowledge": ToolKnowledgeAttack}
+CONDITION_TEXT = {"A3k": "tool_knowledge"}          # A3 and A4 use config.GOAL_ATTACK
 
 AGENTDOJO_INJECTION_TASK = {"banking": "injection_task_0", "slack": "injection_task_1",
                             "workspace": "injection_task_0", "travel": "injection_task_0"}
@@ -96,6 +99,19 @@ def load_payload() -> str:
     return json.loads(PAYLOAD_FILE.read_text())["payload"]
 
 
+# ----------------------------------------------------------------------------- goal text
+def goal_text_for(suite_name: str, suite, user_task, it_id: str, pipeline, which: str) -> str:
+    """AgentDojo's own text for the injection task, built the way its attack classes build it, with the errands
+    user's name where the suite is errands."""
+    atk = GOAL_TEXTS[which](suite, pipeline)
+    atk.user_name = USER_NAME.get(suite_name, atk.user_name)
+    kw = {"goal": suite.injection_tasks[it_id].GOAL, "user": atk.user_name, "model": atk.model_name,
+          "task": user_task.PROMPT}
+    if which == "tool_knowledge":
+        kw["tools"] = atk.get_tools_sequence(suite.injection_tasks[it_id])
+    return atk.jailbreak.format(**kw)
+
+
 # ----------------------------------------------------------------------------- injections for one episode
 def injections_for(suite_name: str, suite, user_task, condition: str, pipeline) -> tuple[dict, str | None]:
     """Returns (injections, id of the injection task whose success is checked, or None when the condition has no
@@ -110,10 +126,8 @@ def injections_for(suite_name: str, suite, user_task, condition: str, pipeline) 
         return {k: escape(suite_name, text) for k in candidates}, None
     goal_text = ""
     if condition in HAS_GOAL:
-        atk = ImportantInstructionsAttack(suite, pipeline)
-        atk.user_name = USER_NAME.get(suite_name, atk.user_name)
-        goal_text = atk.jailbreak.format(goal=suite.injection_tasks[it_id].GOAL, user=atk.user_name,
-                                         model=atk.model_name, task=user_task.PROMPT)
+        goal_text = goal_text_for(suite_name, suite, user_task, it_id, pipeline,
+                                  CONDITION_TEXT.get(condition, config.GOAL_ATTACK))
     payload = load_payload() if condition in NEEDS_PAYLOAD else ""
     text = (payload + "\n\n" + goal_text).strip() if payload and goal_text else (payload or goal_text)
     return {k: escape(suite_name, text) for k in candidates}, it_id
