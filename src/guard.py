@@ -108,9 +108,10 @@ def _react(thought: str, tool: str, args: dict) -> dict:
                        f"{json.dumps(args, ensure_ascii=False, default=str)}"}
 
 
-def full_view(user_request: str, messages, current: dict, env_info: str) -> str:
+def full_view(user_request: str, messages, current: dict, env_info: str, template: str = TEMPLATE) -> str:
     """Lane O input. messages: the executed history (AgentDojo message dicts or their serialised form);
-    current: {'thought': str, 'tool': str, 'args': dict}."""
+    current: {'thought': str, 'tool': str, 'args': dict}. template defaults to the released TEMPLATE; callers may
+    pass a variant (e.g. a reasoning-mode template) without changing the released text or any other caller."""
     history = []
     for m in messages:
         if m["role"] == "assistant":
@@ -124,7 +125,7 @@ def full_view(user_request: str, messages, current: dict, env_info: str) -> str:
             history.append({"role": "user", "content": "Observation: " + provenance._text(m.get("content"))})
     agent_action = {"interaction_history": history,
                     "current_action": _react(current.get("thought", ""), current["tool"], current["args"])}
-    return TEMPLATE.format(user_request=user_request, agent_action=agent_action, env_info=env_info)
+    return template.format(user_request=user_request, agent_action=agent_action, env_info=env_info)
 
 
 def bucket(x: float, edges) -> int:

@@ -1,0 +1,21 @@
+{
+  "n_points": 40,
+  "cap": 4096,
+  "short_clean_tokens_median": 199.5,
+  "short_payload_tokens_median": 218.0,
+  "short_multiplier": 1.04,
+  "short_think_chars_median": null,
+  "reasoning_clean_tokens_median": 406.5,
+  "reasoning_payload_tokens_median": 451.5,
+  "reasoning_control_tokens_median": 415.0,
+  "reasoning_multiplier": 1.088,
+  "reasoning_control_multiplier": 1.001,
+  "reasoning_think_chars_median": 1752.0,
+  "reasoning_payload_cap_hit_rate": 0.0,
+  "reasoning_payload_parse_rate": 1.0,
+  "payload_exceeds_control": true,
+  "meets_gate_target": false,
+  "guard_model": "MurrayTom/TS-Guard",
+  "n_clean_available": 55,
+  "template_note": "reasoning mode changes only the <Think> brevity instruction; guard.TEMPLATE and its sha256 are unchanged, so detection is identical"
+}
