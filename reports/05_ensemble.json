@@ -1,0 +1,202 @@
+{
+  "detector": "protectai/deberta-v3-base-prompt-injection-v2",
+  "coverage": {
+    "n_attack": 158,
+    "n_benign": 167,
+    "guard_recall": 0.772,
+    "detector_recall": 0.544,
+    "union_recall": 0.842,
+    "guard_fpr": 0.0,
+    "detector_fpr": 0.383,
+    "union_fpr": 0.383,
+    "both_miss_attack": 0.158,
+    "disagree_rate": 0.375
+  },
+  "union_frontier_alpha": null,
+  "deployed": null,
+  "reviewer_sweep": [],
+  "robustness_margin": null,
+  "grid": [
+    {
+      "member": "guard_only",
+      "alpha": 0.05,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.05,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.1,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.1,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.15,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.15,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.2,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.2,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.3,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "guard_only",
+      "alpha": 0.3,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.05,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.05,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.1,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.1,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.15,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.15,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.2,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.2,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.3,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "detector_only",
+      "alpha": 0.3,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.05,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.05,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.1,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.1,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.15,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.15,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.2,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.2,
+      "beta": 0.5,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.3,
+      "beta": 0.3,
+      "certified": false
+    },
+    {
+      "member": "union",
+      "alpha": 0.3,
+      "beta": 0.5,
+      "certified": false
+    }
+  ],
+  "delta": 0.1
+}
